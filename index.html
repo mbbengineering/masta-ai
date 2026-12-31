@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Masta AI — Industrial &amp; Engineering Analytics</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f5f5f7;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #0071e3;
+      --blue-hover: #0077ed;
+      --blue-soft: rgba(0, 113, 227, 0.1);
+      --yellow: #ffd60a;
+      --yellow-soft: rgba(255, 214, 10, 0.24);
+      --border: rgba(0, 0, 0, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Hide radio state controllers visually */
+    input.state-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Sticky Frosted Top Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .nav-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 0 2px var(--blue);
+    }
+
+    .brand span { color: var(--blue); }
+
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-alt);
+      border: 1px solid transparent;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0.45rem 0.95rem;
+      border-radius: 980px;
+      cursor: pointer;
+      min-height: 36px;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    /* Pure CSS Active Frame Pill Highlighting */
+    #r-0:checked ~ header .nav-pill[for="r-0"],
+    #r-1:checked ~ header .nav-pill[for="r-1"],
+    #r-2:checked ~ header .nav-pill[for="r-2"],
+    #r-3:checked ~ header .nav-pill[for="r-3"],
+    #r-4:checked ~ header .nav-pill[for="r-4"] {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Main Centered Container */
+    main {
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .frame {
+      display: none;
+      width: 100%;
+      animation: frameIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #r-0:checked ~ main #frame-0,
+    #r-1:checked ~ main #frame-1,
+    #r-2:checked ~ main #frame-2,
+    #r-3:checked ~ main #frame-3,
+    #r-4:checked ~ main #frame-4 {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes frameIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--yellow-soft);
+      color: #705400;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 980px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2.25rem, 5.2vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 0.9rem;
+      max-width: 780px;
+    }
+
+    h1 .blue { color: var(--blue); }
+
+    h2 {
+      font-size: clamp(1.8rem, 3.8vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.6rem;
+      max-width: 720px;
+    }
+
+    .lead {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 2rem;
+    }
+
+    /* Centered 2-CTA Group */
+    .cta-pair {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2.5rem;
+      width: 100%;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 980px;
+      padding: 0.9rem 1.75rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 48px;
+      user-select: none;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-yellow { background: var(--yellow); color: var(--text); font-weight: 700; }
+    .btn-ghost { background: var(--bg-alt); color: var(--text); border: 1px solid var(--border); }
+
+    /* Centered Bento Grid */
+    .bento {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.15rem;
+      justify-content: center;
+    }
+
+    .tile {
+      background: var(--bg-alt);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tile:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .tile.featured {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .tile.featured p, .tile.featured .tag { color: rgba(255, 255, 255, 0.9); }
+
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue);
+      margin-bottom: 0.45rem;
+    }
+
+    .tile h3 {
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .tile p {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Pure CSS Niche Selector Tabs (Works without JS too!) */
+    .niche-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      width: 100%;
+    }
+
+    .niche-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 980px;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 40px;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .niche-pill:hover {
+      border-color: var(--blue);
+    }
+
+    #n-me:checked ~ main .niche-pill[for="n-me"],
+    #n-ece:checked ~ main .niche-pill[for="n-ece"],
+    #n-ie:checked ~ main .niche-pill[for="n-ie"],
+    #n-ce:checked ~ main .niche-pill[for="n-ce"],
+    #n-ee:checked ~ main .niche-pill[for="n-ee"] {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    /* Interactive Sandbox */
+    .sandbox-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--bg-alt);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .dropzone {
+      display: block;
+      border: 2px dashed rgba(0, 113, 227, 0.35);
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 1.25rem;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      transform: scale(1.01);
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 0.98rem;
+      color: var(--blue);
+      margin-bottom: 0.25rem;
+    }
+
+    .dropzone span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Pure CSS Niche Slider Sets */
+    .niche-sliders {
+      display: none;
+    }
+
+    #n-me:checked ~ main .sliders-me,
+    #n-ece:checked ~ main .sliders-ece,
+    #n-ie:checked ~ main .sliders-ie,
+    #n-ce:checked ~ main .sliders-ce,
+    #n-ee:checked ~ main .sliders-ee {
+      display: block;
+    }
+
+    .slider-group {
+      margin-bottom: 1.15rem;
+      text-align: left;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .slider-header span.val {
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #d2d2d7;
+      outline: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid var(--yellow);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+
+    /* Pure CSS Output Cards per Niche */
+    .result-box {
+      background: var(--blue);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    #n-me:checked ~ main .out-me,
+    #n-ece:checked ~ main .out-ece,
+    #n-ie:checked ~ main .out-ie,
+    #n-ce:checked ~ main .out-ce,
+    #n-ee:checked ~ main .out-ee {
+      display: flex;
+    }
+
+    .result-box .tag { color: var(--yellow); }
+
+    .kpi-big {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 0.35rem 0;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--yellow);
+      width: 65%;
+      transition: width 0.25s ease;
+    }
+
+    .mini-list {
+      width: 100%;
+      list-style: none;
+      margin-top: 0.75rem;
+      font-size: 0.86rem;
+    }
+
+    .mini-list li {
+      padding: 0.45rem 0;
+      border-top: 1px solid rgba(255,255,255,0.16);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Centered Frame Step Navigation */
+    .frame-nav {
+      width: 100%;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .frame-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #d2d2d7;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #r-0:checked ~ main .dot[for="r-0"],
+    #r-1:checked ~ main .dot[for="r-1"],
+    #r-2:checked ~ main .dot[for="r-2"],
+    #r-3:checked ~ main .dot[for="r-3"],
+    #r-4:checked ~ main .dot[for="r-4"] {
+      background: var(--blue);
+      width: 24px;
+      border-radius: 999px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--bg-alt);
+    }
+
+    @media (max-width: 780px) {
+      .sandbox-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pure HTML/CSS Frame State Radios -->
+  <input type="radio" name="masta-frame" id="r-0" class="state-radio" checked />
+  <input type="radio" name="masta-frame" id="r-1" class="state-radio" />
+  <input type="radio" name="masta-frame" id="r-2" class="state-radio" />
+  <input type="radio" name="masta-frame" id="r-3" class="state-radio" />
+  <input type="radio" name="masta-frame" id="r-4" class="state-radio" />
+
+  <!-- Pure HTML/CSS Sandbox Niche State Radios (Works even in JS-restricted viewers!) -->
+  <input type="radio" name="masta-niche" id="n-me" class="state-radio" checked />
+  <input type="radio" name="masta-niche" id="n-ece" class="state-radio" />
+  <input type="radio" name="masta-niche" id="n-ie" class="state-radio" />
+  <input type="radio" name="masta-niche" id="n-ce" class="state-radio" />
+  <input type="radio" name="masta-niche" id="n-ee" class="state-radio" />
+
+  <header>
+    <div class="nav-wrap">
+      <label for="r-0" class="brand">
+        <div class="brand-dot"></div>
+        Masta <span>AI</span>
+      </label>
+
+      <nav class="nav-pills" aria-label="Frame Navigation">
+        <label for="r-0" class="nav-pill">1. Start</label>
+        <label for="r-1" class="nav-pill">2. Live Sandbox</label>
+        <label for="r-2" class="nav-pill">3. 6 Niches</label>
+        <label for="r-3" class="nav-pill">4. Packages</label>
+        <label for="r-4" class="nav-pill">5. Book Now</label>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- FRAME 1: CENTERED LANDING WITH 2 CALLS TO ACTION -->
+    <section class="frame" id="frame-0">
+      <div class="eyebrow">Metro Cebu &amp; Lapu-Lapu &bull; MEZ 1 &bull; MEZ 2 &bull; CLIP</div>
+      <h1>Less scrap.<br><span class="blue">Zero surprise downtime.</span></h1>
+      <p class="lead">
+        Industrial ML &amp; engineering analytics for ME, CE, IE, EE, EcE, and ChE teams. Runs 100% locally in RAM.
+      </p>
+
+      <!-- Exactly 2 Centered Calls to Action -->
+      <div class="cta-pair">
+        <label for="r-1" class="btn btn-blue">Try Interactive Simulator &rarr;</label>
+        <label for="r-4" class="btn btn-yellow">Free 15-Min Sample Audit</label>
+      </div>
+
+      <div class="bento">
+        <div class="tile">
+          <div>
+            <div class="tag">Drag &amp; Drop CSV</div>
+            <h3>In-Browser Audit</h3>
+            <p>Drop anonymized machine or BoQ CSV logs. Zero bytes ever leave your device.</p>
+          </div>
+          <label for="r-1" class="btn btn-ghost">Open CSV Sandbox &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">6 Engineering Tracks</div>
+            <h3>ME &bull; CE &bull; IE &bull; EE &bull; EcE &bull; ChE</h3>
+            <p>Simulate reject reduction, die wear alerts, and AOI false-call savings live.</p>
+          </div>
+          <label for="r-2" class="btn btn-ghost">Explore All 6 Niches &rarr;</label>
+        </div>
+
+        <div class="tile featured">
+          <div>
+            <div class="tag">Low-Risk Entry</div>
+            <h3>₱4,500 Diagnostic Session</h3>
+            <p>60-minute live working audit + custom Streamlit/Gradio app + action report.</p>
+          </div>
+          <label for="r-4" class="btn btn-yellow">Book Session Pass &rarr;</label>
+        </div>
+      </div>
+
+      <div class="frame-nav">
+        <div class="dots">
+          <label for="r-0" class="dot"></label>
+          <label for="r-1" class="dot"></label>
+          <label for="r-2" class="dot"></label>
+          <label for="r-3" class="dot"></label>
+          <label for="r-4" class="dot"></label>
+        </div>
+        <div class="frame-controls">
+          <label for="r-1" class="btn btn-blue">Next: Live Sandbox &rarr;</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 2: INTERACTIVE DRAG & DROP + SLIDERS SANDBOX -->
+    <section class="frame" id="frame-1">
+      <div class="eyebrow">Interactive Simulator</div>
+      <h2>Drop a CSV or slide parameters.</h2>
+      <p class="lead">Select an engineering niche below, drop any local CSV file (parsed in RAM), or adjust sliders to estimate ROI.</p>
+
+      <!-- Pure CSS Label Tabs for Each Niche -->
+      <div class="niche-tabs">
+        <label for="n-me" class="niche-pill">ME (Predictive Maint.)</label>
+        <label for="n-ece" class="niche-pill">EcE (AOI Vision Filter)</label>
+        <label for="n-ie" class="niche-pill">IE / ChE (Yield Control)</label>
+        <label for="n-ce" class="niche-pill">CE (Rebar &amp; BoQ)</label>
+        <label for="n-ee" class="niche-pill">EE (Power &amp; Utilities)</label>
+      </div>
+
+      <div class="sandbox-grid">
+        <div class="panel">
+          <label for="csv-input" class="dropzone" id="csv-dropzone">
+            <strong id="drop-title">+ Drag &amp; Drop CSV Log Here (or Tap to Browse)</strong>
+            <span id="drop-sub">100% Local RAM processing &bull; Never uploaded to any server</span>
+            <input type="file" id="csv-input" accept=".csv,.txt" style="display:none;" />
+          </label>
+
+          <!-- ME Sliders -->
+          <div class="niche-sliders sliders-me">
+            <div class="slider-group">
+              <div class="slider-header"><span>Monthly Machine Strokes / Units</span><span class="val" id="me-v1">25,000</span></div>
+              <input type="range" id="me-s1" min="5000" max="100000" step="5000" value="25000" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-header"><span>Tooling / Unplanned Scrap Rate (%)</span><span class="val" id="me-v2">4.0%</span></div>
+              <input type="range" id="me-s2" min="0.5" max="15" step="0.5" value="4.0" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Cost per Scrap Unit / Downtime (₱)</span><span class="val" id="me-v3">₱200</span></div>
+              <input type="range" id="me-s3" min="50" max="2000" step="50" value="200" />
+            </div>
+          </div>
+
+          <!-- EcE AOI Vision Sliders -->
+          <div class="niche-sliders sliders-ece">
+            <div class="slider-group">
+              <div class="slider-header"><span>Daily AOI Inspected Boards / Parts</span><span class="val" id="ece-v1">20,000</span></div>
+              <input type="range" id="ece-s1" min="1000" max="80000" step="1000" value="20000" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-header"><span>False-Alarm Flag Rate (%)</span><span class="val" id="ece-v2">12.0%</span></div>
+              <input type="range" id="ece-s2" min="1" max="30" step="1" value="12" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Operator Re-Check Cost / 100 Flags (₱)</span><span class="val" id="ece-v3">₱300</span></div>
+              <input type="range" id="ece-s3" min="50" max="1500" step="50" value="300" />
+            </div>
+          </div>
+
+          <!-- IE / ChE Yield Sliders -->
+          <div class="niche-sliders sliders-ie">
+            <div class="slider-group">
+              <div class="slider-header"><span>Monthly Batch / Line Output</span><span class="val" id="ie-v1">30,000</span></div>
+              <input type="range" id="ie-s1" min="2000" max="100000" step="2000" value="30000" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-header"><span>Parameter-Drift Reject Rate (%)</span><span class="val" id="ie-v2">3.5%</span></div>
+              <input type="range" id="ie-s2" min="0.5" max="15" step="0.5" value="3.5" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Material &amp; Rework Cost per Reject (₱)</span><span class="val" id="ie-v3">₱350</span></div>
+              <input type="range" id="ie-s3" min="50" max="3000" step="50" value="350" />
+            </div>
+          </div>
+
+          <!-- CE Rebar & BoQ Sliders -->
+          <div class="niche-sliders sliders-ce">
+            <div class="slider-group">
+              <div class="slider-header"><span>Monthly Rebar / Material Volume (kg)</span><span class="val" id="ce-v1">50,000</span></div>
+              <input type="range" id="ce-s1" min="5000" max="200000" step="5000" value="50000" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-header"><span>Current Cut-Off &amp; Variance Waste (%)</span><span class="val" id="ce-v2">7.5%</span></div>
+              <input type="range" id="ce-s2" min="1" max="18" step="0.5" value="7.5" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Material Cost per Unit / kg (₱)</span><span class="val" id="ce-v3">₱60</span></div>
+              <input type="range" id="ce-s3" min="30" max="500" step="10" value="60" />
+            </div>
+          </div>
+
+          <!-- EE Power & Utilities Sliders -->
+          <div class="niche-sliders sliders-ee">
+            <div class="slider-group">
+              <div class="slider-header"><span>Monthly Plant Power Usage (kWh)</span><span class="val" id="ee-v1">120,000</span></div>
+              <input type="range" id="ee-s1" min="10000" max="500000" step="10000" value="120000" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-header"><span>Estimated Air Leak / Idle Drift (%)</span><span class="val" id="ee-v2">8.0%</span></div>
+              <input type="range" id="ee-s2" min="1" max="20" step="1" value="8" />
+            </div>
+            <div class="slider-group" style="margin-bottom:0;">
+              <div class="slider-header"><span>Tariff Rate per kWh (₱)</span><span class="val" id="ee-v3">₱12</span></div>
+              <input type="range" id="ee-s3" min="8" max="18" step="1" value="12" />
+            </div>
+          </div>
+        </div>
+
+        <!-- ME Output Card -->
+        <div class="result-box out-me">
+          <div style="width:100%;">
+            <div class="tag">ME &bull; XGBoost + FFT Vibration Model</div>
+            <div class="kpi-big" id="me-kpi">₱1,320,000 / yr</div>
+            <p style="color:rgba(255,255,255,0.9); font-size:0.92rem;">Estimated annual savings from 24–72h early die-wear &amp; bearing alerts.</p>
+            <div class="bar-track"><div class="bar-fill" id="me-bar" style="width:35%;"></div></div>
+            <ul class="mini-list">
+              <li><span>CSV Status:</span><strong class="csv-status-label">Synthetic Baseline</strong></li>
+              <li><span>Tech Stack:</span><strong>Python &bull; SciPy FFT &bull; LightGBM</strong></li>
+              <li><span>Session Payback:</span><strong id="me-roi">&lt; 1 Day</strong></li>
+            </ul>
+          </div>
+          <div style="width:100%; margin-top:1.35rem;"><label for="r-4" class="btn btn-yellow" style="width:100%;">Run on Your Real Data &rarr;</label></div>
+        </div>
+
+        <!-- EcE AOI Output Card -->
+        <div class="result-box out-ece">
+          <div style="width:100%;">
+            <div class="tag">EcE &bull; YOLOv8 Secondary AOI Vision</div>
+            <div class="kpi-big" id="ece-kpi">₱1,235,520 / yr</div>
+            <p style="color:rgba(255,255,255,0.9); font-size:0.92rem;">Estimated QA labor savings by filtering 65% of false cosmetic AOI flags.</p>
+            <div class="bar-track"><div class="bar-fill" id="ece-bar" style="width:32%;"></div></div>
+            <ul class="mini-list">
+              <li><span>CSV Status:</span><strong class="csv-status-label">Synthetic Baseline</strong></li>
+              <li><span>Tech Stack:</span><strong>YOLOv8 &bull; OpenCV &bull; ONNX</strong></li>
+              <li><span>Session Payback:</span><strong id="ece-roi">&lt; 1 Day</strong></li>
+            </ul>
+          </div>
+          <div style="width:100%; margin-top:1.35rem;"><label for="r-4" class="btn btn-yellow" style="width:100%;">Run on Your Real Data &rarr;</label></div>
+        </div>
+
+        <!-- IE / ChE Yield Output Card -->
+        <div class="result-box out-ie">
+          <div style="width:100%;">
+            <div class="tag">IE / ChE &bull; XGBoost + SHAP Yield Control</div>
+            <div class="kpi-big" id="ie-kpi">₱2,205,000 / yr</div>
+            <p style="color:rgba(255,255,255,0.9); font-size:0.92rem;">Estimated annual yield recovery from golden-batch parameter drift alerts.</p>
+            <div class="bar-track"><div class="bar-fill" id="ie-bar" style="width:45%;"></div></div>
+            <ul class="mini-list">
+              <li><span>CSV Status:</span><strong class="csv-status-label">Synthetic Baseline</strong></li>
+              <li><span>Tech Stack:</span><strong>XGBoost &bull; SHAP &bull; Streamlit</strong></li>
+              <li><span>Session Payback:</span><strong id="ie-roi">&lt; 1 Day</strong></li>
+            </ul>
+          </div>
+          <div style="width:100%; margin-top:1.35rem;"><label for="r-4" class="btn btn-yellow" style="width:100%;">Run on Your Real Data &rarr;</label></div>
+        </div>
+
+        <!-- CE Rebar Output Card -->
+        <div class="result-box out-ce">
+          <div style="width:100%;">
+            <div class="tag">CE &bull; OR-Tools Cut-List &amp; BoQ Optimizer</div>
+            <div class="kpi-big" id="ce-kpi">₱1,215,000 / yr</div>
+            <p style="color:rgba(255,255,255,0.9); font-size:0.92rem;">Estimated material savings from optimal rebar cut-lists &amp; variance alerts.</p>
+            <div class="bar-track"><div class="bar-fill" id="ce-bar" style="width:30%;"></div></div>
+            <ul class="mini-list">
+              <li><span>CSV Status:</span><strong class="csv-status-label">Synthetic Baseline</strong></li>
+              <li><span>Tech Stack:</span><strong>Google OR-Tools &bull; Pandas</strong></li>
+              <li><span>Session Payback:</span><strong id="ce-roi">&lt; 1 Day</strong></li>
+            </ul>
+          </div>
+          <div style="width:100%; margin-top:1.35rem;"><label for="r-4" class="btn btn-yellow" style="width:100%;">Run on Your Real Data &rarr;</label></div>
+        </div>
+
+        <!-- EE Power Output Card -->
+        <div class="result-box out-ee">
+          <div style="width:100%;">
+            <div class="tag">EE &bull; Compressor &amp; HVAC Anomaly Detector</div>
+            <div class="kpi-big" id="ee-kpi">₱829,440 / yr</div>
+            <p style="color:rgba(255,255,255,0.9); font-size:0.92rem;">Estimated annual utility savings from early compressed-air &amp; chiller alerts.</p>
+            <div class="bar-track"><div class="bar-fill" id="ee-bar" style="width:24%;"></div></div>
+            <ul class="mini-list">
+              <li><span>CSV Status:</span><strong class="csv-status-label">Synthetic Baseline</strong></li>
+              <li><span>Tech Stack:</span><strong>Isolation Forest &bull; SciPy</strong></li>
+              <li><span>Session Payback:</span><strong id="ee-roi">~2 Days</strong></li>
+            </ul>
+          </div>
+          <div style="width:100%; margin-top:1.35rem;"><label for="r-4" class="btn btn-yellow" style="width:100%;">Run on Your Real Data &rarr;</label></div>
+        </div>
+      </div>
+
+      <div class="frame-nav">
+        <div class="dots">
+          <label for="r-0" class="dot"></label>
+          <label for="r-1" class="dot"></label>
+          <label for="r-2" class="dot"></label>
+          <label for="r-3" class="dot"></label>
+          <label for="r-4" class="dot"></label>
+        </div>
+        <div class="frame-controls">
+          <label for="r-0" class="btn btn-ghost">&larr; Previous</label>
+          <label for="r-2" class="btn btn-blue">Next: All 6 Niches &rarr;</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 3: ALL 6 ENGINEERING NICHES -->
+    <section class="frame" id="frame-2">
+      <div class="eyebrow">Full Engineering Stack</div>
+      <h2>AI/ML across all 6 disciplines.</h2>
+      <p class="lead">Tap any discipline to jump directly into its pre-configured simulator.</p>
+
+      <div class="bento">
+        <div class="tile">
+          <div>
+            <div class="tag">Mechanical (ME)</div>
+            <h3>Predictive Maintenance &amp; Surrogates</h3>
+            <p>Motor current &amp; vibration FFT for 24–72h die-wear alerts, plus fast CFD/FEA surrogate models.</p>
+          </div>
+          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-me').checked=true">Simulate ME Savings &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">Electronics (EcE)</div>
+            <h3>Secondary AOI Vision &amp; Edge AI</h3>
+            <p>YOLOv8 / OpenCV false-call filtering on PCB &amp; wafer AOI cameras plus TinyML microcontroller models.</p>
+          </div>
+          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ece').checked=true">Simulate AOI Filter &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">Industrial (IE)</div>
+            <h3>OEE, Six Sigma &amp; Line Balancing</h3>
+            <p>Automated shift-handover dashboards, bottleneck detection, and discrete-event simulation.</p>
+          </div>
+          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ie').checked=true">Simulate IE Yield &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">Chemical (ChE)</div>
+            <h3>Soft Sensors &amp; Golden-Batch Control</h3>
+            <p>SHAP root-cause models linking kiln/curing profiles, resin viscosity, and humidity to batch yield.</p>
+          </div>
+          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ie').checked=true">Simulate ChE Batch &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">Civil (CE)</div>
+            <h3>Rebar Cut-Lists, BIM QA &amp; Vision</h3>
+            <p>OR-Tools 1D cutting-stock optimization, BoQ variance alerts, and automated structural crack vision.</p>
+          </div>
+          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ce').checked=true">Simulate CE Savings &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">Electrical (EE)</div>
+            <h3>Compressed Air, HVAC &amp; Load Alerts</h3>
+            <p>Time-series anomaly detection on plant compressors, chillers, and power quality logs.</p>
+          </div>
+          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ee').checked=true">Simulate EE Load &rarr;</label>
+        </div>
+      </div>
+
+      <div class="frame-nav">
+        <div class="dots">
+          <label for="r-0" class="dot"></label>
+          <label for="r-1" class="dot"></label>
+          <label for="r-2" class="dot"></label>
+          <label for="r-3" class="dot"></label>
+          <label for="r-4" class="dot"></label>
+        </div>
+        <div class="frame-controls">
+          <label for="r-1" class="btn btn-ghost">&larr; Previous</label>
+          <label for="r-3" class="btn btn-blue">Next: Packages &rarr;</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 4: PACKAGES & PRICING -->
+    <section class="frame" id="frame-3">
+      <div class="eyebrow">Start Small &bull; Scale Fast</div>
+      <h2>Zero-risk validation tiers.</h2>
+      <p class="lead">Prove ROI on a single line or spreadsheet before committing to full deployment.</p>
+
+      <div class="bento">
+        <div class="tile">
+          <div>
+            <div class="tag">Step 1</div>
+            <h3>Free 15-Min Sample Check</h3>
+            <p>Send 100 anonymized CSV rows. Get a 1-page diagnostic preview in 24 hours.</p>
+          </div>
+          <label for="r-4" class="btn btn-ghost">Send 100 Rows Free &rarr;</label>
+        </div>
+
+        <div class="tile featured">
+          <div>
+            <div class="tag">Step 2 &bull; Most Popular</div>
+            <h3>₱4,500 Diagnostic Session</h3>
+            <p>60-min live working audit + custom Streamlit/Gradio app + root-cause report. Card checkout ready.</p>
+          </div>
+          <label for="r-4" class="btn btn-yellow">Book Session Pass &rarr;</label>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">Step 3</div>
+            <h3>₱35,000+ Pilot &amp; Retainer</h3>
+            <p>Offline workstation packaging (.exe / Docker), team handover, and BIR official invoicing.</p>
+          </div>
+          <label for="r-4" class="btn btn-blue">Request Pilot Scope &rarr;</label>
+        </div>
+      </div>
+
+      <div class="frame-nav">
+        <div class="dots">
+          <label for="r-0" class="dot"></label>
+          <label for="r-1" class="dot"></label>
+          <label for="r-2" class="dot"></label>
+          <label for="r-3" class="dot"></label>
+          <label for="r-4" class="dot"></label>
+        </div>
+        <div class="frame-controls">
+          <label for="r-2" class="btn btn-ghost">&larr; Previous</label>
+          <label for="r-4" class="btn btn-yellow">Next: Book Now &rarr;</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- FRAME 5: BOOK NOW / CTA -->
+    <section class="frame" id="frame-4">
+      <div class="eyebrow">Metro Cebu &amp; Lapu-Lapu</div>
+      <h2>Ready to test your data?</h2>
+      <p class="lead">Strip sensitive headers, send 100 rows, or book a 60-minute diagnostic session.</p>
+
+      <div class="cta-pair">
+        <a href="mailto:your.email@example.com?subject=Masta%20AI%20-%20Free%2015-Min%20Sample%20Audit" class="btn btn-blue">Email Anonymized CSV &rarr;</a>
+        <a href="#book-session" class="btn btn-yellow">Book ₱4,500 Session Pass</a>
+      </div>
+
+      <div class="bento">
+        <div class="tile">
+          <div>
+            <div class="tag">On-Site &amp; Zoom</div>
+            <h3>MEZ 1 &bull; MEZ 2 &bull; CLIP &bull; IT Park</h3>
+            <p>Fast turnaround across Lapu-Lapu, Mandaue, Cebu City, and Talisay.</p>
+          </div>
+          <span style="font-size:0.88rem; font-weight:600; color:var(--blue);"><code>[your.email@example.com]</code></span>
+        </div>
+
+        <div class="tile">
+          <div>
+            <div class="tag">PEZA-Safe Guarantee</div>
+            <h3>100% Local Code Handover</h3>
+            <p>Every Python script, dashboard, and model belongs to your team outright.</p>
+          </div>
+          <span style="font-size:0.85rem; color:var(--muted);" id="analytics-readout">Analytics Active &bull; Views: 1</span>
+        </div>
+      </div>
+
+      <div class="frame-nav">
+        <div class="dots">
+          <label for="r-0" class="dot"></label>
+          <label for="r-1" class="dot"></label>
+          <label for="r-2" class="dot"></label>
+          <label for="r-3" class="dot"></label>
+          <label for="r-4" class="dot"></label>
+        </div>
+        <div class="frame-controls">
+          <label for="r-3" class="btn btn-ghost">&larr; Previous</label>
+          <label for="r-0" class="btn btn-ghost">Back to Start &uarr;</label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 <strong>Masta AI</strong> &bull; Industrial &amp; Engineering Analytics &bull; Metro Cebu &amp; Lapu-Lapu
+  </footer>
+
+  <script>
+    (function() {
+      const niches = [
+        { key: 'me', capture: 0.55, isAoi: false },
+        { key: 'ece', capture: 0.65, isAoi: true },
+        { key: 'ie', capture: 0.50, isAoi: false },
+        { key: 'ce', capture: 0.45, isAoi: false },
+        { key: 'ee', capture: 0.60, isAoi: false }
+      ];
+
+      function recalcAll() {
+        niches.forEach(function(n) {
+          const s1 = document.getElementById(n.key + '-s1');
+          const s2 = document.getElementById(n.key + '-s2');
+          const s3 = document.getElementById(n.key + '-s3');
+          if (!s1 || !s2 || !s3) return;
+
+          const v1 = parseFloat(s1.value);
+          const v2 = parseFloat(s2.value);
+          const v3 = parseFloat(s3.value);
+
+          document.getElementById(n.key + '-v1').textContent = v1.toLocaleString();
+          document.getElementById(n.key + '-v2').textContent = v2.toFixed(1) + '%';
+          document.getElementById(n.key + '-v3').textContent = '₱' + v3.toLocaleString();
+
+          let monthlyLoss = v1 * (v2 / 100) * v3;
+          if (n.isAoi) {
+            monthlyLoss = ((v1 * (v2 / 100)) / 100) * v3 * 22;
+          }
+
+          const annualSavings = Math.round(monthlyLoss * 12 * n.capture);
+          document.getElementById(n.key + '-kpi').textContent = '₱' + annualSavings.toLocaleString() + ' / yr';
+
+          const pct = Math.min(100, Math.max(15, Math.round((annualSavings / 4500000) * 100)));
+          document.getElementById(n.key + '-bar').style.width = pct + '%';
+
+          const dailySavings = annualSavings / 260;
+          const paybackDays = dailySavings > 0 ? Math.max(1, Math.ceil(4500 / dailySavings)) : 1;
+          document.getElementById(n.key + '-roi').textContent = paybackDays <= 1 ? '< 1 Day' : '~' + paybackDays + ' Days';
+        });
+      }
+
+      document.querySelectorAll('input[type="range"]').forEach(function(inp) {
+        inp.addEventListener('input', recalcAll);
+      });
+
+      // CSV Drag & Drop / File Picker
+      const dropzone = document.getElementById('csv-dropzone');
+      const csvInput = document.getElementById('csv-input');
+
+      function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const text = evt.target.result || '';
+          const lines = text.trim().split(/?
+/).filter(Boolean);
+          const rowCount = Math.max(1, lines.length - 1);
+          const cols = lines[0] ? lines[0].split(',').length : 0;
+
+          document.getElementById('drop-title').textContent = 'Loaded: ' + file.name;
+          document.getElementById('drop-sub').textContent = rowCount.toLocaleString() + ' rows × ' + cols + ' columns parsed in local RAM';
+          document.querySelectorAll('.csv-status-label').forEach(function(el) {
+            el.textContent = file.name + ' (' + rowCount + ' rows)';
+          });
+
+          niches.forEach(function(n) {
+            const s1 = document.getElementById(n.key + '-s1');
+            if (s1) {
+              s1.value = Math.min(parseFloat(s1.max), Math.max(parseFloat(s1.min), rowCount * 10));
+            }
+          });
+          recalcAll();
+        };
+        reader.readAsText(file);
+      }
+
+      if (dropzone && csvInput) {
+        csvInput.addEventListener('change', function() {
+          if (csvInput.files && csvInput.files[0]) handleFile(csvInput.files[0]);
+        });
+        ['dragenter', 'dragover'].forEach(function(evt) {
+          dropzone.addEventListener(evt, function(e) {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function(evt) {
+          dropzone.addEventListener(evt, function(e) {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+          });
+        });
+        dropzone.addEventListener('drop', function(e) {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleFile(e.dataTransfer.files[0]);
+          }
+        });
+      }
+
+      // Frame radio scroll-to-top & analytics
+      const frameRadios = [
+        document.getElementById('r-0'),
+        document.getElementById('r-1'),
+        document.getElementById('r-2'),
+        document.getElementById('r-3'),
+        document.getElementById('r-4')
+      ];
+
+      function trackView() {
+        try {
+          const stats = JSON.parse(localStorage.getItem('masta_ai_v7') || '{"views":0}');
+          stats.views += 1;
+          localStorage.setItem('masta_ai_v7', JSON.stringify(stats));
+          const el = document.getElementById('analytics-readout');
+          if (el) el.textContent = 'Analytics Active • Browser Views: ' + stats.views;
+        } catch (e) {}
+      }
+
+      frameRadios.forEach(function(r) {
+        if (r) {
+          r.addEventListener('change', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            trackView();
+          });
+        }
+      });
+
+      recalcAll();
+      trackView();
+    })();
+  </script>
+</body>
+</html>
