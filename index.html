@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:;" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#ffffff" />
   <title>Masta AI — Industrial &amp; Engineering Analytics</title>
@@ -307,7 +308,7 @@
       margin-bottom: 1.25rem;
     }
 
-    /* Pure CSS Niche Selector Tabs (Works without JS too!) */
+    /* Pure CSS Niche Selector Tabs */
     .niche-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -372,11 +373,11 @@
       border: 2px dashed rgba(0, 113, 227, 0.35);
       background: #ffffff;
       border-radius: 16px;
-      padding: 1.5rem 1rem;
+      padding: 1.35rem 1rem;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
-      margin-bottom: 1.25rem;
+      margin-bottom: 0.75rem;
     }
 
     .dropzone.dragover {
@@ -395,6 +396,53 @@
     .dropzone span {
       font-size: 0.82rem;
       color: var(--muted);
+    }
+
+    /* Sample CSV Quick-Load Bar */
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-sample {
+      background: var(--yellow-soft);
+      color: #5e4700;
+      border: 1px solid rgba(255, 214, 10, 0.7);
+      border-radius: 980px;
+      padding: 0.45rem 0.95rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 36px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-sample:hover {
+      background: var(--yellow);
+      color: var(--text);
+    }
+
+    .sample-preview {
+      display: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 1.15rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text);
+      text-align: left;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .sample-preview.visible {
+      display: block;
     }
 
     /* Pure CSS Niche Slider Sets */
@@ -582,7 +630,7 @@
   <input type="radio" name="masta-frame" id="r-3" class="state-radio" />
   <input type="radio" name="masta-frame" id="r-4" class="state-radio" />
 
-  <!-- Pure HTML/CSS Sandbox Niche State Radios (Works even in JS-restricted viewers!) -->
+  <!-- Pure HTML/CSS Sandbox Niche State Radios -->
   <input type="radio" name="masta-niche" id="n-me" class="state-radio" checked />
   <input type="radio" name="masta-niche" id="n-ece" class="state-radio" />
   <input type="radio" name="masta-niche" id="n-ie" class="state-radio" />
@@ -668,9 +716,8 @@
     <section class="frame" id="frame-1">
       <div class="eyebrow">Interactive Simulator</div>
       <h2>Drop a CSV or slide parameters.</h2>
-      <p class="lead">Select an engineering niche below, drop any local CSV file (parsed in RAM), or adjust sliders to estimate ROI.</p>
+      <p class="lead">Select an engineering niche below, load a sample factory CSV on mobile, or adjust sliders to estimate ROI.</p>
 
-      <!-- Pure CSS Label Tabs for Each Niche -->
       <div class="niche-tabs">
         <label for="n-me" class="niche-pill">ME (Predictive Maint.)</label>
         <label for="n-ece" class="niche-pill">EcE (AOI Vision Filter)</label>
@@ -686,6 +733,12 @@
             <span id="drop-sub">100% Local RAM processing &bull; Never uploaded to any server</span>
             <input type="file" id="csv-input" accept=".csv,.txt" style="display:none;" />
           </label>
+
+          <!-- One-Click Mobile Sample Factory CSV Loader -->
+          <div class="sample-bar">
+            <button type="button" class="btn-sample" id="load-sample-btn">&#9889; Load Sample Factory CSV</button>
+          </div>
+          <pre class="sample-preview" id="sample-preview"></pre>
 
           <!-- ME Sliders -->
           <div class="niche-sliders sliders-me">
@@ -877,7 +930,7 @@
             <h3>Predictive Maintenance &amp; Surrogates</h3>
             <p>Motor current &amp; vibration FFT for 24–72h die-wear alerts, plus fast CFD/FEA surrogate models.</p>
           </div>
-          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-me').checked=true">Simulate ME Savings &rarr;</label>
+          <label for="r-1" class="btn btn-blue" data-select-niche="n-me">Simulate ME Savings &rarr;</label>
         </div>
 
         <div class="tile">
@@ -886,7 +939,7 @@
             <h3>Secondary AOI Vision &amp; Edge AI</h3>
             <p>YOLOv8 / OpenCV false-call filtering on PCB &amp; wafer AOI cameras plus TinyML microcontroller models.</p>
           </div>
-          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ece').checked=true">Simulate AOI Filter &rarr;</label>
+          <label for="r-1" class="btn btn-blue" data-select-niche="n-ece">Simulate AOI Filter &rarr;</label>
         </div>
 
         <div class="tile">
@@ -895,7 +948,7 @@
             <h3>OEE, Six Sigma &amp; Line Balancing</h3>
             <p>Automated shift-handover dashboards, bottleneck detection, and discrete-event simulation.</p>
           </div>
-          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ie').checked=true">Simulate IE Yield &rarr;</label>
+          <label for="r-1" class="btn btn-blue" data-select-niche="n-ie">Simulate IE Yield &rarr;</label>
         </div>
 
         <div class="tile">
@@ -904,7 +957,7 @@
             <h3>Soft Sensors &amp; Golden-Batch Control</h3>
             <p>SHAP root-cause models linking kiln/curing profiles, resin viscosity, and humidity to batch yield.</p>
           </div>
-          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ie').checked=true">Simulate ChE Batch &rarr;</label>
+          <label for="r-1" class="btn btn-blue" data-select-niche="n-ie">Simulate ChE Batch &rarr;</label>
         </div>
 
         <div class="tile">
@@ -913,7 +966,7 @@
             <h3>Rebar Cut-Lists, BIM QA &amp; Vision</h3>
             <p>OR-Tools 1D cutting-stock optimization, BoQ variance alerts, and automated structural crack vision.</p>
           </div>
-          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ce').checked=true">Simulate CE Savings &rarr;</label>
+          <label for="r-1" class="btn btn-blue" data-select-niche="n-ce">Simulate CE Savings &rarr;</label>
         </div>
 
         <div class="tile">
@@ -922,7 +975,7 @@
             <h3>Compressed Air, HVAC &amp; Load Alerts</h3>
             <p>Time-series anomaly detection on plant compressors, chillers, and power quality logs.</p>
           </div>
-          <label for="r-1" class="btn btn-blue" onclick="document.getElementById('n-ee').checked=true">Simulate EE Load &rarr;</label>
+          <label for="r-1" class="btn btn-blue" data-select-niche="n-ee">Simulate EE Load &rarr;</label>
         </div>
       </div>
 
@@ -952,7 +1005,7 @@
           <div>
             <div class="tag">Step 1</div>
             <h3>Free 15-Min Sample Check</h3>
-            <p>Send 100 anonymized CSV rows. Get a 1-page diagnostic preview in 24 hours.</p>
+            <p>Send 100 anonymized CSV rows to <strong>engineeringmbb@gmail.com</strong>. Get a 1-page preview in 24h.</p>
           </div>
           <label for="r-4" class="btn btn-ghost">Send 100 Rows Free &rarr;</label>
         </div>
@@ -995,21 +1048,21 @@
     <section class="frame" id="frame-4">
       <div class="eyebrow">Metro Cebu &amp; Lapu-Lapu</div>
       <h2>Ready to test your data?</h2>
-      <p class="lead">Strip sensitive headers, send 100 rows, or book a 60-minute diagnostic session.</p>
+      <p class="lead">Strip sensitive headers, email 100 rows, or book a 60-minute diagnostic session.</p>
 
       <div class="cta-pair">
-        <a href="mailto:your.email@example.com?subject=Masta%20AI%20-%20Free%2015-Min%20Sample%20Audit" class="btn btn-blue">Email Anonymized CSV &rarr;</a>
-        <a href="#book-session" class="btn btn-yellow">Book ₱4,500 Session Pass</a>
+        <a href="mailto:engineeringmbb@gmail.com?subject=Masta%20AI%20-%20Free%2015-Min%20Sample%20Audit&body=Hi%20Masta%20AI%2C%0A%0AAttached%20is%20an%20anonymized%20CSV%20sample%20(100%20rows)%20for%20our%20line%2Fproject.%0A%0ADiscipline%20(ME%2FCE%2FIE%2FEE%2FEcE%2FChE)%3A%20%0AMain%20Metric%20to%20Improve%3A%20" class="btn btn-blue">Email Anonymized CSV &rarr;</a>
+        <a href="mailto:engineeringmbb@gmail.com?subject=Masta%20AI%20-%20Book%20%E2%82%B14%2C500%20Diagnostic%20Session&body=Hi%20Masta%20AI%2C%0A%0AWe%20would%20like%20to%20schedule%20a%2060-minute%20Diagnostic%20Session%20(%E2%82%B14%2C500)%20and%20request%20the%20card%2Fmarketplace%20checkout%20link.%0A%0ACompany%20%2F%20Zone%20(MEZ%201%2C%20MEZ%202%2C%20CLIP%2C%20IT%20Park%2C%20Mandaue)%3A%20%0APreferred%20Date%20%26%20Time%3A%20" class="btn btn-yellow">Book ₱4,500 Session Pass</a>
       </div>
 
       <div class="bento">
         <div class="tile">
           <div>
-            <div class="tag">On-Site &amp; Zoom</div>
+            <div class="tag">Direct Inbox &amp; Coverage</div>
             <h3>MEZ 1 &bull; MEZ 2 &bull; CLIP &bull; IT Park</h3>
-            <p>Fast turnaround across Lapu-Lapu, Mandaue, Cebu City, and Talisay.</p>
+            <p>Send sample logs or session requests directly across Lapu-Lapu, Mandaue, Cebu City, and Talisay.</p>
           </div>
-          <span style="font-size:0.88rem; font-weight:600; color:var(--blue);"><code>[your.email@example.com]</code></span>
+          <a href="mailto:engineeringmbb@gmail.com" style="font-size:0.92rem; font-weight:700; color:var(--blue); text-decoration:none;">engineeringmbb@gmail.com</a>
         </div>
 
         <div class="tile">
@@ -1018,7 +1071,7 @@
             <h3>100% Local Code Handover</h3>
             <p>Every Python script, dashboard, and model belongs to your team outright.</p>
           </div>
-          <span style="font-size:0.85rem; color:var(--muted);" id="analytics-readout">Analytics Active &bull; Views: 1</span>
+          <span style="font-size:0.85rem; color:var(--muted);" id="analytics-readout">Zero-Network CSP Active &bull; Views: 1</span>
         </div>
       </div>
 
@@ -1039,7 +1092,7 @@
   </main>
 
   <footer>
-    &copy; 2026 <strong>Masta AI</strong> &bull; Industrial &amp; Engineering Analytics &bull; Metro Cebu &amp; Lapu-Lapu
+    &copy; 2026 <strong>Masta AI</strong> &bull; Industrial &amp; Engineering Analytics &bull; <a href="mailto:engineeringmbb@gmail.com" style="color:var(--blue); text-decoration:none;">engineeringmbb@gmail.com</a>
   </footer>
 
   <script>
@@ -1051,6 +1104,63 @@
         { key: 'ce', capture: 0.45, isAoi: false },
         { key: 'ee', capture: 0.60, isAoi: false }
       ];
+
+      const sampleDatasets = {
+        'n-me': {
+          name: 'mez1_stamping_press_04.csv',
+          rows: 4200,
+          cols: 6,
+          s1: 42000,
+          s2: 5.5,
+          s3: 250,
+          preview: "timestamp,press_id,motor_amps,vib_rms_g,die_temp_c,burr_defect\n08:00:01,PRESS-04,41.2,0.42,58.1,0\n08:15:01,PRESS-04,48.9,1.18,74.6,1  <-- Wear Spike"
+        },
+        'n-ece': {
+          name: 'mactan_smt_aoi_line2.csv',
+          rows: 3600,
+          cols: 5,
+          s1: 36000,
+          s2: 14.0,
+          s3: 300,
+          preview: "board_id,aoi_flag,solder_area_px,offset_um,true_defect\nPCB-8812,1,412,18.4,0  <-- False Alarm\nPCB-8813,1,195,64.2,1  <-- True Bridge"
+        },
+        'n-ie': {
+          name: 'clip_molding_batch_log.csv',
+          rows: 3500,
+          cols: 6,
+          s1: 35000,
+          s2: 4.5,
+          s3: 350,
+          preview: "batch_id,cavity_bar,cure_temp_c,rh_pct,pass_yield\nB-401,510,165.0,54.2,1\nB-402,468,164.8,66.5,0  <-- Humidity Drift"
+        },
+        'n-ce': {
+          name: 'mandaue_tower_rebar_boq.csv',
+          rows: 6500,
+          cols: 5,
+          s1: 65000,
+          s2: 8.5,
+          s3: 60,
+          preview: "bar_dia_mm,stock_len_m,cut_req_m,offcut_m,scrap_pct\n16mm,12.0,5.4+5.4,1.20,10.0%\n20mm,12.0,4.8+3.6+3.4,0.20,1.6%  <-- Optimized"
+        },
+        'n-ee': {
+          name: 'mez2_compressor_kw_log.csv',
+          rows: 15000,
+          cols: 5,
+          s1: 150000,
+          s2: 9.0,
+          s3: 12,
+          preview: "hour,comp_kw,header_psi,shift_state,leak_flag\n02:00,84.5,6.8,IDLE_NIGHT,1  <-- Air Leak\n09:00,112.0,7.1,FULL_RUN,0"
+        }
+      };
+
+      function getActiveNicheRadioId() {
+        const ids = ['n-me', 'n-ece', 'n-ie', 'n-ce', 'n-ee'];
+        for (let i = 0; i < ids.length; i++) {
+          const el = document.getElementById(ids[i]);
+          if (el && el.checked) return ids[i];
+        }
+        return 'n-me';
+      }
 
       function recalcAll() {
         niches.forEach(function(n) {
@@ -1088,7 +1198,52 @@
         inp.addEventListener('input', recalcAll);
       });
 
-      // CSV Drag & Drop / File Picker
+      // One-Click Sample Factory CSV Loader
+      const loadSampleBtn = document.getElementById('load-sample-btn');
+      const samplePreview = document.getElementById('sample-preview');
+
+      function loadSampleCsvForActiveNiche() {
+        const activeId = getActiveNicheRadioId();
+        const sample = sampleDatasets[activeId] || sampleDatasets['n-me'];
+        const key = activeId.replace('n-', '');
+
+        document.getElementById('drop-title').textContent = 'Sample Loaded: ' + sample.name;
+        document.getElementById('drop-sub').textContent = sample.rows.toLocaleString() + ' rows × ' + sample.cols + ' columns parsed in local RAM';
+        document.querySelectorAll('.csv-status-label').forEach(function(el) {
+          el.textContent = sample.name + ' (' + sample.rows.toLocaleString() + ' rows)';
+        });
+
+        if (samplePreview) {
+          samplePreview.textContent = sample.preview;
+          samplePreview.classList.add('visible');
+        }
+
+        const s1 = document.getElementById(key + '-s1');
+        const s2 = document.getElementById(key + '-s2');
+        const s3 = document.getElementById(key + '-s3');
+        if (s1 && s2 && s3) {
+          s1.value = sample.s1;
+          s2.value = sample.s2;
+          s3.value = sample.s3;
+        }
+        recalcAll();
+      }
+
+      if (loadSampleBtn) {
+        loadSampleBtn.addEventListener('click', loadSampleCsvForActiveNiche);
+      }
+
+      // Delegated Niche Selection from Frame 3 Cards
+      document.addEventListener('click', function(e) {
+        const trigger = e.target.closest('[data-select-niche]');
+        if (trigger) {
+          const targetId = trigger.getAttribute('data-select-niche');
+          const radio = document.getElementById(targetId);
+          if (radio) radio.checked = true;
+        }
+      });
+
+      // Real CSV Drag & Drop / File Picker
       const dropzone = document.getElementById('csv-dropzone');
       const csvInput = document.getElementById('csv-input');
 
@@ -1107,6 +1262,11 @@
           document.querySelectorAll('.csv-status-label').forEach(function(el) {
             el.textContent = file.name + ' (' + rowCount + ' rows)';
           });
+
+          if (samplePreview) {
+            samplePreview.textContent = lines.slice(0, 3).join('\n');
+            samplePreview.classList.add('visible');
+          }
 
           niches.forEach(function(n) {
             const s1 = document.getElementById(n.key + '-s1');
@@ -1153,11 +1313,11 @@
 
       function trackView() {
         try {
-          const stats = JSON.parse(localStorage.getItem('masta_ai_v7') || '{"views":0}');
+          const stats = JSON.parse(localStorage.getItem('masta_ai_v9') || '{"views":0}');
           stats.views += 1;
-          localStorage.setItem('masta_ai_v7', JSON.stringify(stats));
+          localStorage.setItem('masta_ai_v9', JSON.stringify(stats));
           const el = document.getElementById('analytics-readout');
-          if (el) el.textContent = 'Analytics Active • Browser Views: ' + stats.views;
+          if (el) el.textContent = 'Zero-Network CSP Active • Browser Views: ' + stats.views;
         } catch (e) {}
       }
 
